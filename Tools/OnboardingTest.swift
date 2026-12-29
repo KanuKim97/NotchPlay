@@ -8,14 +8,31 @@ import AVFoundation
         let defaults = UserDefaults(suiteName:suite)!
         defer { defaults.removePersistentDomain(forName:suite) }
         precondition(FirstRun.needsGuide(defaults))
+        precondition(FirstRun.savedStep(defaults) == 0)
         defaults.set(360,forKey:"videoWidth")
-        precondition(FirstRun.needsGuide(defaults))
-        defaults.set(true,forKey:FirstRun.key)
+        for step in [1, 2, 3, 2, 4] {
+            FirstRun.saveStep(step, in:defaults)
+            let reopened = UserDefaults(suiteName:suite)!
+            precondition(FirstRun.needsGuide(reopened))
+            precondition(FirstRun.savedStep(reopened) == step)
+        }
+        FirstRun.finish(defaults)
         precondition(!FirstRun.needsGuide(defaults))
+        precondition(defaults.object(forKey:FirstRun.stepKey) == nil)
+        FirstRun.saveStep(2, in:defaults)
+        precondition(!FirstRun.needsGuide(defaults) && FirstRun.savedStep(defaults) == 0)
+        defaults.removePersistentDomain(forName:suite)
+        defaults.set(2,forKey:FirstRun.stepKey)
+        defaults.set(true,forKey:"autoDock")
+        precondition(FirstRun.needsGuide(defaults) && FirstRun.savedStep(defaults) == 2)
+        for invalid in [-1, 5, 100] {
+            defaults.set(invalid,forKey:FirstRun.stepKey)
+            precondition(FirstRun.savedStep(defaults) == 0)
+        }
         defaults.removePersistentDomain(forName:suite)
         defaults.set(false,forKey:"autoDock")
         precondition(!FirstRun.needsGuide(defaults))
-        print("First launch, interrupted setup, completion and legacy migration passed")
+        print("First launch, step recovery, back, completion, replay, invalid steps and migration passed")
 
         let app = App()
         app.panel.contentView = app.surface

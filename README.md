@@ -10,11 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/KanuKim97/NotchPlay/releases/download/v1.0.0/NotchPlay-1.0.0-1-arm64.dmg"><img src="Brand/Download.svg" alt="Mac용 NotchPlay 1.0.0 다운로드 (DMG)" width="216"></a>
+  <a href="https://github.com/KanuKim97/NotchPlay/releases/download/v1.0.0%2B2/NotchPlay-1.0.0-2-arm64.dmg"><img src="Brand/Download.svg" alt="Mac용 NotchPlay 1.0.0 다운로드 (DMG)" width="216"></a>
 </p>
 
 <p align="center">
-  Apple Silicon · macOS 14 이상 · <a href="https://github.com/KanuKim97/NotchPlay/releases/tag/v1.0.0">v1.0.0 릴리스 노트</a> · <a href="https://github.com/KanuKim97/NotchPlay/releases/download/v1.0.0/NotchPlay-1.0.0-1-arm64.dmg.sha256">SHA-256</a>
+  Apple Silicon · macOS 14 이상 · <a href="https://github.com/KanuKim97/NotchPlay/releases/tag/v1.0.0%2B2">1.0.0 빌드 2 릴리스 노트</a> · <a href="https://github.com/KanuKim97/NotchPlay/releases/download/v1.0.0%2B2/NotchPlay-1.0.0-2-arm64.dmg.sha256">SHA-256</a>
 </p>
 
 <p align="center">
@@ -29,9 +29,10 @@
 
 ## 설치
 
-1. [NotchPlay 1.0.0 DMG](https://github.com/KanuKim97/NotchPlay/releases/download/v1.0.0/NotchPlay-1.0.0-1-arm64.dmg)를 다운로드해 엽니다.
+1. [NotchPlay 1.0.0 빌드 2 DMG](https://github.com/KanuKim97/NotchPlay/releases/download/v1.0.0%2B2/NotchPlay-1.0.0-2-arm64.dmg)를 다운로드해 엽니다.
 2. **NotchPlay.app**을 **응용 프로그램(Applications)** 폴더로 드래그하고 실행합니다.
 3. 메뉴 막대에 재생 아이콘이 나타나면 시작 가이드에서 12초 무음 샘플 영상으로 위치를 확인합니다.
+4. 권한 변경 후 macOS에서 **종료 및 다시 열기**를 선택하면 가이드가 권한 단계부터 이어집니다. **완료** 또는 **건너뛰기**를 누르면 다음 실행부터 가이드가 자동으로 열리지 않습니다.
 
 직접 빌드하려면 [소스에서 빌드](#소스에서-빌드)를 참고하세요. `LOCAL-ONLY`가 붙은 DMG는 개발자 본인의 Mac에서 확인하기 위한 파일입니다.
 

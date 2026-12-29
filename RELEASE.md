@@ -1,6 +1,6 @@
 # NotchPlay 배포
 
-[Tools/release.conf](Tools/release.conf)에서 정식 식별자, 버전, 빌드 번호를 관리합니다. 현재 배포 후보는 1.0.0 (1)이며 Apple Silicon과 macOS 14 이상을 대상으로 합니다. 다음 빌드부터 build_number를 올리세요.
+[Tools/release.conf](Tools/release.conf)에서 정식 식별자, 버전, 빌드 번호를 관리합니다. 현재 배포 후보는 1.0.0 (2)이며 Apple Silicon과 macOS 14 이상을 대상으로 합니다. 다음 빌드부터 build_number를 올리세요.
 
 | 명령 | 앱 식별자 | 결과 |
 |---|---|---|

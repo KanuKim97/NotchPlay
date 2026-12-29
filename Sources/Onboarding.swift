@@ -1,11 +1,32 @@
 import SwiftUI
 import AVFoundation
 import ServiceManagement
+@preconcurrency import ScreenCaptureKit
 
 enum FirstRun {
     static let key = "onboardingCompleted"
+    static let stepKey = "onboardingStep"
+    static let steps = 0...4
+
+    static func savedStep(_ defaults: UserDefaults) -> Int {
+        let step = defaults.integer(forKey:stepKey)
+        return !defaults.bool(forKey:key) && steps.contains(step) ? step : 0
+    }
+
+    static func saveStep(_ step: Int, in defaults: UserDefaults) {
+        // Replaying a completed guide must not enroll the user in onboarding again.
+        guard !defaults.bool(forKey:key), steps.contains(step) else { return }
+        defaults.set(step,forKey:stepKey)
+    }
+
+    static func finish(_ defaults: UserDefaults) {
+        defaults.set(true,forKey:key)
+        defaults.removeObject(forKey:stepKey)
+    }
+
     static func needsGuide(_ defaults: UserDefaults) -> Bool {
         if let completed = defaults.object(forKey:key) as? Bool { return !completed }
+        if defaults.object(forKey:stepKey) != nil { return true }
         let keys = ["autoDock","videoWidth","hoverZoom","targetDisplay","followDrop","showControls",
                     "hoverControls","progress","avoidNotes","opacity","passThrough","fullscreen","animate"]
         let existing = keys.contains { defaults.object(forKey:$0) != nil }
@@ -15,6 +36,11 @@ enum FirstRun {
 }
 
 @MainActor extension App {
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if FirstRun.needsGuide(.standard) { openGuide() }
+        return true
+    }
+
     @objc func openGuide() {
         prefs.syncSystem()
         if guideWindow == nil {
@@ -60,7 +86,6 @@ extension App: NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow, window === guideWindow else { return }
         endPreview()
-        UserDefaults.standard.set(true,forKey:FirstRun.key)
         guideWindow = nil
     }
 }
@@ -79,6 +104,22 @@ struct LoginOptions: View {
 struct AccessOptions: View {
     @ObservedObject var prefs: Preferences
     @State private var capture = false
+    @State private var requestingCapture = false
+    @AppStorage("requestedScreenCapture") private var requestedCapture = false
+    @AppStorage("requestedAccessibility") private var requestedAccessibility = false
+
+    private func openCaptureSettings() {
+        NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
+    }
+
+    private func requestCapture() async {
+        guard requestingCapture else { return }
+        defer { requestingCapture = false }
+        // Use the same permission request as PiP discovery. Don't start a stream or retain any windows.
+        _ = try? await SCShareableContent.excludingDesktopWindows(true,onScreenWindowsOnly:true)
+        guard !Task.isCancelled else { return }
+        sync()
+    }
 
     private func sync() {
         prefs.syncSystem()
@@ -86,7 +127,7 @@ struct AccessOptions: View {
         capture = CGPreflightScreenCaptureAccess()
     }
 
-    private func permission(_ title:String, _ detail:String, granted:Bool, action:@escaping () -> Void) -> some View {
+    private func permission(_ title:String, _ detail:String, granted:Bool, requested:Bool, action:@escaping () -> Void) -> some View {
         HStack(spacing:14) {
             VStack(alignment:.leading,spacing:5) {
                 HStack {
@@ -97,27 +138,31 @@ struct AccessOptions: View {
                 Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
             }
             Spacer()
-            Button(granted ? "관리…" : "설정 열기…",action:action)
-                .accessibilityLabel("\(title) 설정 열기")
+            Button(granted ? "관리…" : requested ? "설정 열기…" : "권한 요청…",action:action)
+                .accessibilityLabel(granted || requested ? "\(title) 설정 열기" : "\(title) 권한 요청")
         }
     }
 
     var body: some View {
         VStack(alignment:.leading,spacing:13) {
-            permission("손쉬운 사용","브라우저 PiP 창을 노치로 옮기고 크기를 맞춥니다.",granted:prefs.permission) {
-                if !prefs.permission { prefs.owner?.requestAccessibility() }
-                else { NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!) }
+            permission("손쉬운 사용","브라우저 PiP 창을 노치로 옮기고 크기를 맞춥니다.",granted:prefs.permission,requested:requestedAccessibility) {
+                prefs.owner?.requestAccessibility()
             }
             Toggle("브라우저 PiP 자동 부착",isOn:Binding(get:{prefs.automatic},set:{ enabled in
                 if enabled != prefs.automatic { prefs.owner?.toggleAutoDock() }
             })).disabled(!prefs.permission && !prefs.automatic)
             Divider()
-            permission("화면 기록","미러링할 PiP 창을 자동으로 찾을 때 사용합니다. 창을 직접 선택할 수도 있습니다.",granted:capture) {
-                if !capture { _ = CGRequestScreenCaptureAccess() }
-                NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
+            permission("화면 기록","미러링할 PiP 창을 자동으로 찾을 때 사용합니다. 창을 직접 선택할 수도 있습니다.",granted:capture,requested:requestedCapture) {
+                if capture || requestedCapture { openCaptureSettings() }
+                else {
+                    requestedCapture = true
+                    requestingCapture = true
+                }
             }
+            .disabled(requestingCapture)
+            .task(id:requestingCapture) { await requestCapture() }
             HStack {
-                Text("변경 후 앱을 다시 열어야 할 수 있습니다.").font(.caption).foregroundStyle(.secondary)
+                Text("안내가 뜨지 않으면 ‘설정 열기’를 누르세요.").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("상태 새로고침",action:sync).buttonStyle(.link)
             }
@@ -129,12 +174,19 @@ struct AccessOptions: View {
 
 private struct Guide: View {
     @ObservedObject var prefs: Preferences
-    @State private var step = 0
+    @State private var step = FirstRun.savedStep(.standard)
     @State private var preview = false
     private let titles = ["NotchPlay에 오신 것을 환영합니다","화면 위쪽을 확인하세요","필요한 권한만 선택하세요","플레이어 맞춤 설정","이제 메뉴 막대에서 시작하세요"]
     private let actions = ["체험하기","권한 살펴보기","다음","사용법 보기","완료"]
 
+    private func finish() {
+        FirstRun.finish(.standard)
+        prefs.owner?.guideWindow?.close()
+    }
+
     private func go(_ next:Int) {
+        guard FirstRun.steps.contains(next) else { return }
+        FirstRun.saveStep(next, in:.standard)
         if step == 1 { prefs.owner?.endPreview() }
         if next == 1 { preview = prefs.owner?.previewGuide() == true }
         if next == 3 { prefs.syncSystem() }
@@ -189,13 +241,16 @@ private struct Guide: View {
             }
             Divider()
             HStack {
-                if step < 4 { Button("건너뛰기") { prefs.owner?.guideWindow?.close() }.buttonStyle(.plain).foregroundStyle(.secondary) }
+                if step < FirstRun.steps.upperBound { Button("건너뛰기", action:finish).buttonStyle(.plain).foregroundStyle(.secondary) }
                 Spacer()
                 if step > 0 { Button("이전") { go(step-1) } }
                 Button(actions[step]) {
-                    if step == 4 { prefs.owner?.guideWindow?.close() } else { go(step+1) }
+                    if step == FirstRun.steps.upperBound { finish() } else { go(step+1) }
                 }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction)
             }.controlSize(.large)
         }.toggleStyle(.switch).padding(24).frame(width:530,height:min(474,(NSScreen.main?.visibleFrame.height ?? 600)-40))
+        .onAppear {
+            if step == 1 && !preview { preview = prefs.owner?.previewGuide() == true }
+        }
     }
 }

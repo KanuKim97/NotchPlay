@@ -219,10 +219,14 @@ import AppKit
         startAutoDock()
     }
     @objc func requestAccessibility() {
-        let options = ["AXTrustedCheckOptionPrompt":true] as CFDictionary
-        if !AXIsProcessTrustedWithOptions(options) {
+        // Let macOS present its own first-request alert before offering a direct Settings link.
+        if AXIsProcessTrusted() || UserDefaults.standard.bool(forKey:"requestedAccessibility") {
             NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+            return
         }
+        UserDefaults.standard.set(true,forKey:"requestedAccessibility")
+        let options = ["AXTrustedCheckOptionPrompt":true] as CFDictionary
+        _ = AXIsProcessTrustedWithOptions(options)
     }
     func startAutoDock() {
         guard !dock.enabled else { return }
