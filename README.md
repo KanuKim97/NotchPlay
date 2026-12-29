@@ -1,20 +1,39 @@
 <p align="center">
-  <img src="Brand/NotchPlay-Preview.png" alt="NotchPlay 앱 아이콘" width="96">
+  <img src="Brand/NotchPlay-Preview.png" alt="NotchPlay 앱 아이콘" width="88">
 </p>
 
-# NotchPlay
+<h1 align="center">NotchPlay</h1>
 
-브라우저의 화면 속 화면(PiP)을 Mac 화면 상단 중앙에 고정하는 메뉴 막대 앱입니다. 영상이 작업 창을 가릴 때마다 옮길 필요 없이, 포인터를 올려 확대하거나 단축키로 잠시 숨길 수 있습니다. 노치가 없는 외장 모니터에서도 작동합니다.
+<p align="center">
+  브라우저의 화면 속 화면(PiP)을 Mac의 노치에 고정하는 메뉴 막대 앱입니다.<br>
+  영상을 외장 모니터로 끌어 놓으면 그 화면 상단 중앙에 고정됩니다.
+</p>
 
-**macOS 14 이상** · **배포용 DMG는 Apple Silicon용** · [Apache-2.0](LICENSE)
+<p align="center">
+  <a href="https://github.com/KanuKim97/NotchPlay/releases/download/v1.0.0/NotchPlay-1.0.0-1-arm64.dmg"><img src="Brand/Download.svg" alt="Mac용 NotchPlay 1.0.0 다운로드 (DMG)" width="216"></a>
+</p>
 
-[사용법](#사용법) · [권한과 개인정보](#권한과-개인정보) · [소스에서 빌드](#소스에서-빌드) · [개발 및 테스트](DEVELOPMENT.md) · [배포](RELEASE.md)
+<p align="center">
+  Apple Silicon · macOS 14 이상 · <a href="https://github.com/KanuKim97/NotchPlay/releases/tag/v1.0.0">v1.0.0 릴리스 노트</a> · <a href="https://github.com/KanuKim97/NotchPlay/releases/download/v1.0.0/NotchPlay-1.0.0-1-arm64.dmg.sha256">SHA-256</a>
+</p>
+
+<p align="center">
+  <img src="Brand/NotchPlay-Demo.gif" alt="NotchPlay에서 포인터를 올리면 영상이 커지고 재생 버튼이 나타납니다. 영상을 클릭해 잠시 멈췄다가 재생하고 포인터를 빼면 원래 크기로 돌아옵니다." width="780">
+</p>
+
+<p align="center">
+  외장 모니터에서 샘플 영상을 확대하고 잠시 멈췄다가 다시 재생하는 모습입니다.
+</p>
+
+[설치](#설치) · [사용법](#사용법) · [권한과 개인정보](#권한과-개인정보) · [소스에서 빌드](#소스에서-빌드) · [개발 및 테스트](DEVELOPMENT.md) · [배포](RELEASE.md) · [Apache-2.0](LICENSE)
 
 ## 설치
 
-배포용 DMG가 있으면 열어서 **NotchPlay.app**을 **Applications**로 드래그하세요. 앱을 실행하면 메뉴 막대에 재생 아이콘이 나타납니다. 처음에는 시작 가이드에서 12초 무음 샘플 영상을 재생해 위치를 확인할 수 있습니다.
+1. [NotchPlay 1.0.0 DMG](https://github.com/KanuKim97/NotchPlay/releases/download/v1.0.0/NotchPlay-1.0.0-1-arm64.dmg)를 다운로드해 엽니다.
+2. **NotchPlay.app**을 **응용 프로그램(Applications)** 폴더로 드래그하고 실행합니다.
+3. 메뉴 막대에 재생 아이콘이 나타나면 시작 가이드에서 12초 무음 샘플 영상으로 위치를 확인합니다.
 
-설치 파일이 없으면 아래의 [소스 빌드 방법](#소스에서-빌드)을 이용하세요. `LOCAL-ONLY`가 붙은 DMG는 개발자 본인의 Mac에서 확인하기 위한 파일입니다.
+직접 빌드하려면 [소스에서 빌드](#소스에서-빌드)를 참고하세요. `LOCAL-ONLY`가 붙은 DMG는 개발자 본인의 Mac에서 확인하기 위한 파일입니다.
 
 ## 사용법
 
@@ -24,7 +43,7 @@
 
 | 하고 싶은 일 | 방법 |
 | --- | --- |
-| 영상 확대 | **설정 → PiP 및 화면**에서 마우스 확대를 켜거나 기본 너비를 240·360·480·640pt 중에서 선택합니다. |
+| 영상 확대 | **설정 → PiP 및 화면**에서 **마우스를 올리면 확대**를 켜거나 기본 너비를 240·360·480·640pt 중에서 선택합니다. |
 | 플레이어 숨기기·복원 | 기본 단축키는 **⌃⌥⌘P**입니다. **설정 → 단축키**에서 변경합니다. |
 | 메뉴 열기 | 메뉴 막대 아이콘을 클릭하면 재생 컨트롤이, 우클릭하면 전체 메뉴가 열립니다. |
 | 영상 위에서 제스처 사용 | 브라우저 PiP와 내장 YouTube에서는 기본적으로 **⌥ Option**을 누르고 더블 클릭하거나 스크롤합니다. |
