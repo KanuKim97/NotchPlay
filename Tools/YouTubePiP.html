@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8">
+<title>NotchPlay PiP Test · YouTube</title>
+<style>
+body{color:#eee;background:#101116;margin:0;font:16px system-ui}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px}
+button{background:#93e7ce;border:0;border-radius:8px;padding:12px;font:inherit}
+iframe{display:block;width:100vw;height:calc(100vh - 66px);border:0}
+</style>
+<header><button id="next" disabled>다음 영상</button><span id="state">YouTube 연결 중</span></header>
+<div id="video"></div>
+<script>
+const clips=['M7lc1UVf-VE','aqz-KE-bpKQ'];
+let player, index=0;
+const label=document.querySelector('#state'), next=document.querySelector('#next');
+function onYouTubeIframeAPIReady() {
+  player=new YT.Player('video',{videoId:clips[index],playerVars:{playsinline:1,origin:location.origin},
+    events:{
+      onReady(){player.mute();player.playVideo();next.disabled=false},
+      onError(e){label.textContent='YouTube 오류 '+e.data},
+      onStateChange(e){
+        if (e.data===1) {
+          label.textContent='재생 중 · '+player.getVideoData().video_id;
+          document.title='NotchPlay PiP Test · '+player.getVideoData().video_id;
+        }
+      }
+    }});
+}
+next.onclick=()=>{index=1-index;player.mute();player.loadVideoById(clips[index])}
+</script><script src="https://www.youtube.com/iframe_api"></script></html>

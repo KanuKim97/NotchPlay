@@ -1,0 +1,29 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>NotchPlay · 브라우저 연결</title>
+<style>
+:root{color-scheme:dark}body{margin:0;background:#111116;color:#f7f7fa;font:16px/1.7 -apple-system,sans-serif;word-break:keep-all}
+main{max-width:540px;margin:0 auto;padding:0 28px 48px}
+header{text-align:center;background:#000;margin:auto;width:220px;border-radius:0 0 28px 28px;padding:20px 0;font-weight:600}
+h1{font-size:32px;letter-spacing:-1px;margin:56px 0 14px}p,li{color:#c0c1cb}b{color:white}
+a,button{display:inline-block;background:#b7f4d5;color:#10251e;text-decoration:none;font-weight:650;padding:14px 24px;border-radius:15px;margin:12px 8px 16px 0}
+button{background:#303038;color:white;font:inherit;cursor:pointer;border:0}small{color:#98a0ad}textarea{width:100%;height:64px}ol{padding-left:22px}li{margin:10px 0}
+</style><main><header>▶　NotchPlay</header>
+<h1>보던 영상을 노치로</h1>
+<p>아래 초록색 버튼을 브라우저의 <b>북마크 막대로 드래그</b>하세요. 이 Mac에서 사용할 수 있는 암호화된 연결입니다. 이전 북마크는 지워 주세요.</p>
+<a id="send" draggable="true">▶ 노치로 보내기</a><button id="copy">주소 복사</button>
+<textarea hidden readonly id="code"></textarea>
+<ol><li>YouTube에서 영상을 재생하세요.</li><li>저장한 <b>▶ 노치로 보내기</b> 북마크를 누르세요.</li><li>브라우저가 물어보면 <b>NotchPlay 열기</b>를 선택하세요. 다른 앱이 표시되면 취소하세요.</li></ol>
+<p>드래그가 안 되면 새 북마크의 주소에 복사한 코드를 붙여 넣으세요. 영상 ID와 재생 위치, 재생·음소거 상태, 음량, 배속을 암호화해 보내고 원본을 일시 정지합니다. 열기를 취소했다면 원본에서 다시 재생하세요.</p>
+<small>임베드가 제한된 영상은 브라우저에서 PiP를 켠 뒤 NotchPlay 메뉴의 ‘브라우저 PiP 연결’을 사용하세요. 이 경우 원본 창을 열어 두세요.</small></main>
+<script>
+const link=document.querySelector('#send'),code=document.querySelector('#code');
+const script=__SCRIPT__;
+if (script.includes('__PUBLIC' + '_KEY__')) {
+  document.querySelector('main').textContent='NotchPlay 메뉴에서 브라우저 연결 설정을 열어 이 Mac에 연결하세요.';
+} else {
+link.href=code.value='javascript:'+encodeURIComponent(script);
+link.onclick=e=>{e.preventDefault();alert('이 버튼을 북마크 막대로 드래그하세요.')};
+document.querySelector('#copy').onclick=async e=>{
+  try{await navigator.clipboard.writeText(code.value);e.target.textContent='복사 완료'}
+  catch{code.hidden=false;code.select();document.execCommand('copy')}
+};
+}</script></html>
